@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resource Portal — AI & Life Links</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0eef8;
+    --muted: #7a7890;
+    --accent: #7c6fff;
+    --accent2: #ff6b9d;
+    --accent3: #00d4aa;
+    --accent4: #ffb347;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,111,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,111,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow blobs */
+  .blob1, .blob2 {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob1 { width: 600px; height: 600px; background: var(--accent); top: -200px; right: -200px; }
+  .blob2 { width: 500px; height: 500px; background: var(--accent2); bottom: -200px; left: -200px; }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(to bottom, rgba(124,111,255,0.05), transparent);
+  }
+  .logo-badge {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(124,111,255,0.3);
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 1.5rem;
+    background: rgba(124,111,255,0.08);
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+    background: linear-gradient(135deg, #f0eef8 0%, #b4aeff 50%, #ff6b9d 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+
+  /* Search */
+  .search-wrap {
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    width: 18px; height: 18px;
+  }
+  #search {
+    width: 100%;
+    padding: 12px 16px 12px 46px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #search:focus { border-color: rgba(124,111,255,0.5); }
+  #search::placeholder { color: var(--muted); }
+
+  /* Stats bar */
+  .stats-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* Nav tabs */
+  .nav-wrap {
+    position: relative;
+    z-index: 10;
+    padding: 1.5rem 2rem 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-wrap::-webkit-scrollbar { display: none; }
+  nav {
+    display: flex;
+    gap: 4px;
+    min-width: max-content;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface); }
+  .nav-tab.active {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border);
+    border-bottom-color: var(--surface);
+  }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tab-count {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    color: var(--muted);
+  }
+
+  /* Main content */
+  main {
+    position: relative;
+    z-index: 10;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* Category section */
+  .cat-section { display: none; }
+  .cat-section.active { display: block; }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .cat-icon-big {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .cat-title-group h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .cat-title-group p { color: var(--muted); font-size: 13px; }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .link-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .link-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124,111,255,0.25);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .card-accent-bar { height: 3px; width: 100%; }
+
+  .card-body { padding: 1.25rem; flex: 1; }
+
+  .card-type-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .card-summary {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .card-footer {
+    padding: 12px 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0,0,0,0.15);
+  }
+  .card-domain {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .domain-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+  .visit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid rgba(124,111,255,0.3);
+    color: var(--accent);
+    background: rgba(124,111,255,0.08);
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .visit-btn:hover {
+    background: rgba(124,111,255,0.18);
+    border-color: rgba(124,111,255,0.5);
+  }
+  .visit-btn svg { width: 12px; height: 12px; }
+
+  /* Search results */
+  #search-section { display: none; }
+  #search-section.active { display: block; }
+  .search-results-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+  }
+  .search-results-label span { color: var(--text); }
+
+  /* Empty */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+  .empty-state svg { width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.3; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    main { padding: 1.25rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .link-card { animation: fadeUp 0.35s ease both; }
+  .link-card:nth-child(1) { animation-delay: 0.02s; }
+  .link-card:nth-child(2) { animation-delay: 0.05s; }
+  .link-card:nth-child(3) { animation-delay: 0.08s; }
+  .link-card:nth-child(4) { animation-delay: 0.11s; }
+  .link-card:nth-child(5) { animation-delay: 0.14s; }
+  .link-card:nth-child(6) { animation-delay: 0.17s; }
+  .link-card:nth-child(7) { animation-delay: 0.20s; }
+  .link-card:nth-child(8) { animation-delay: 0.23s; }
+  .link-card:nth-child(9) { animation-delay: 0.26s; }
+</style>
+</head>
+<body>
+<div class="blob1"></div>
+<div class="blob2"></div>
+
+<header>
+  <div class="logo-badge">✦ Resource Portal</div>
+  <h1>Your Knowledge Hub</h1>
+  <p class="subtitle">All your saved links — organized, summarized, and ready to access in one place.</p>
+  <div class="search-wrap">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    <input type="text" id="search" placeholder="Search all resources…" oninput="handleSearch(this.value)">
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">8</div><div class="stat-label">Categories</div></div>
+  <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Resources</div></div>
+  <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Learning</div></div>
+</div>
+
+<div class="nav-wrap">
+  <nav id="nav"></nav>
+</div>
+
+<main>
+  <div id="search-section">
+    <div class="search-results-label">Results for "<span id="search-term"></span>"</div>
+    <div class="cards-grid" id="search-grid"></div>
+    <div class="empty-state" id="no-results" style="display:none">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <p>No resources found. Try a different search term.</p>
+    </div>
+  </div>
+  <div id="categories-wrap"></div>
+</main>
+
+<script>
+const DATA = [
+  {
+    id: "ai-coding",
+    label: "AI & Coding Tools",
+    icon: "⚙️",
+    color: "#7c6fff",
+    desc: "GitHub repos, agent frameworks, coding tools, and open-source projects",
+    items: [
+      { title: "Superpowers Coding Agent", url: "https://github.com/obra/superpowers", summary: "A GitHub repo offering 'superpowers' prompt extensions and agent-enhancing skills specifically for Claude Code. Lets you plug in reusable skill modules to dramatically expand what Claude can do in terminal sessions.", tags: ["Claude Code", "Prompts", "GitHub"] },
+      { title: "ruflo — 60-Agent System", url: "https://github.com/ruvnet/ruflo", summary: "Open-source multi-agent orchestration framework with up to 60 concurrent agents. Great for complex automated workflows that need parallel task execution and coordination across agents.", tags: ["Multi-agent", "Open source", "Orchestration"] },
+      { title: "AI Engineering Hub", url: "https://github.com/patchy631/ai-engineering-hub/", summary: "A comprehensive GitHub repository packed with AI agent engineering resources — tutorials, patterns, frameworks, and curated links for building production-grade agentic AI systems.", tags: ["Engineering", "Patterns", "GitHub"] },
+      { title: "Code Review Graph", url: "https://github.com/tirth8205/code-review-graph", summary: "Graph-based tool that automates code review using AI. Visualizes code dependencies and runs intelligent review passes across your codebase using graph traversal techniques.", tags: ["Code review", "Graph", "Automation"] },
+      { title: "Awesome Agentic Patterns", url: "https://github.com/nibzard/awesome-agentic-patterns", summary: "Curated collection of design patterns for building agentic AI systems — including planning, memory, tool-use, reflection, and multi-agent coordination patterns.", tags: ["Patterns", "Reference", "Agents"] },
+      { title: "Autoresearch — Karpathy", url: "https://github.com/karpathy/autoresearch", summary: "Andrej Karpathy's automated research agent that can search the web, summarize papers, and compile research reports autonomously. A powerful base for building research automation.", tags: ["Research", "Automation", "Karpathy"] },
+      { title: "AgentScope (Alibaba)", url: "https://github.com/agentscope-ai/agentscope", summary: "Alibaba's production-grade multi-agent framework. Supports flexible agent topologies, built-in tools, and integrates easily with LLMs. Ideal for building enterprise-scale agent applications.", tags: ["Framework", "Alibaba", "Enterprise"] },
+      { title: "AirLLM — Low GPU", url: "https://github.com/lyogavin/airllm", summary: "Runs large language models on consumer hardware by splitting model layers across CPU/GPU efficiently. Enables running 70B+ models on a single 4GB GPU card using innovative memory management.", tags: ["LLM", "GPU", "Local"] },
+      { title: "ClawRouter — Cost Optimizer", url: "https://github.com/BlockRunAI/ClawRouter", summary: "An intelligent LLM routing layer that automatically directs requests to the cheapest model capable of handling them. Reduces API costs significantly without compromising output quality.", tags: ["Cost", "Routing", "Optimization"] },
+      { title: "G0DM0D3 — All-in-One AI", url: "https://github.com/elder-plinius/G0DM0D3", summary: "A power-user AI system that combines multiple LLMs and tools into one interface. Designed as an unrestricted research and development environment for advanced AI experimentation.", tags: ["All-in-one", "Research", "Multi-model"] },
+      { title: "AI Weekend Builds", url: "https://github.com/kju4q/ai-weekend-builds", summary: "Curated collection of AI projects you can build in a weekend. Each project includes full source code, step-by-step guide, and deployment instructions — great for rapid skill building.", tags: ["Projects", "Weekend", "Tutorials"] },
+      { title: "Everything Claude Code", url: "https://github.com/affaan-m/everything-claude-code", summary: "A hackathon repo aggregating the best Claude Code examples, prompts, workflows, and integrations. A one-stop shop for getting maximum value from Claude Code.", tags: ["Claude Code", "Examples", "Hackathon"] },
+      { title: "Awesome LLM Apps", url: "https://github.com/Shubhamsaboo/awesome-llm-apps", summary: "Highly-starred GitHub repo with hundreds of LLM-powered app examples — spanning chatbots, agents, RAG apps, and tools. Each comes with working source code and setup instructions.", tags: ["LLM Apps", "Reference", "Star"] },
+      { title: "HNSW Vector DB (Your OWN AI)", url: "https://github.com/perryvegehan/Your-OWN-AI", summary: "Build your own AI vector database using Hierarchical Navigable Small World (HNSW) algorithm. Educational project that teaches how vector similarity search works under the hood.", tags: ["Vector DB", "HNSW", "Educational"] },
+      { title: "PageIndex Vector DB", url: "https://github.com/VectifyAI/PageIndex", summary: "AI-powered page-level vector indexing system that enables fast semantic search across large document collections. Plug it into your RAG pipeline to improve retrieval accuracy.", tags: ["RAG", "Semantic search", "Indexing"] },
+      { title: "Career-Ops Job Agent", url: "https://github.com/santifer/career-ops", summary: "AI-powered job search automation agent. Scrapes job boards, matches listings to your profile, drafts tailored applications, and tracks status — all automated with LLM intelligence.", tags: ["Jobs", "Automation", "Agent"] },
+      { title: "GenAI 50 Days (Python)", url: "https://github.com/yash1th-s/genai-50-days", summary: "50-day structured learning program for generative AI in Python. Each day introduces a new concept with working code — from basic prompting to advanced RAG, agents, and fine-tuning.", tags: ["Python", "50 days", "Course"] },
+    ]
+  },
+  {
+    id: "claude-setup",
+    label: "Claude Setup & Learning",
+    icon: "🤖",
+    color: "#a78bfa",
+    desc: "Claude configuration guides, certificates, and training resources",
+    items: [
+      { title: "Claude Official Courses", url: "https://claude.com/resources/courses", summary: "Anthropic's official learning courses for Claude — covering prompt engineering, API usage, building with Claude, and responsible AI. The best starting point for any Claude developer.", tags: ["Official", "Courses", "Anthropic"] },
+      { title: "Ultimate Claude Code Guide", url: "https://www.abhishekpaul.dev/tutorials/ultimate-claude-code-guide", summary: "Comprehensive written guide covering every aspect of Claude Code — installation, configuration, CLAUDE.md files, MCP integration, slash commands, and advanced tips from real usage.", tags: ["Guide", "Claude Code", "Complete"] },
+      { title: "Claude Code + Ollama Setup", url: "https://docs.ollama.com/integrations/claude-code", summary: "Official Ollama documentation for integrating Claude Code with local Ollama models. Lets you use Claude Code's interface while routing requests to locally-run open models to reduce costs.", tags: ["Ollama", "Local", "Setup"] },
+      { title: "Claude Dev Setup (Google Doc)", url: "https://docs.google.com/document/u/0/d/1QLsI0mE4lA260_SzqnOwONBc11amGKJQB2-tLQfD-ZI/mobilebasic", summary: "Step-by-step developer environment setup guide for working with Claude. Covers API keys, environment variables, recommended tools, IDE integration, and best practices for daily workflows.", tags: ["Dev Setup", "Environment", "Guide"] },
+      { title: "Claude + DeepSeek Free Setup", url: "https://www.sunbloomai.com/resources/claude-code-free-setup-guide.pdf", summary: "PDF guide showing how to use Claude Code for free by routing through DeepSeek as the underlying model. A cost-saving approach that maintains most of Claude Code's functionality.", tags: ["Free", "DeepSeek", "PDF Guide"] },
+      { title: "Antigravity AI Dev System", url: "https://tungsten-client-0be.notion.site/Antigravity-AI-Development-System-2d03f76606038014af01d1ac6c54c35b", summary: "Advanced AI development methodology using an 'antigravity' approach — a structured system for building AI applications that dramatically reduces friction and speeds up development cycles.", tags: ["Methodology", "System", "Notion"] },
+      { title: "Claude Architect Certificate", url: "https://drive.google.com/file/d/1mYiuVxwHQtKVxJAInfC0NJmt3p7mAM3u/view", summary: "The official Claude Architect certification — validates expertise in designing complex systems with Claude, including multi-agent architectures, prompt design, and enterprise integration patterns.", tags: ["Certificate", "Architect", "Official"] },
+      { title: "Claude Code 12-Hour Training", url: "https://veedaily19.substack.com/p/claude-code-12-hour-video-and-claude", summary: "Exhaustive 12-hour video training series for Claude Code. Covers setup through advanced agentic workflows, real projects, debugging sessions, and power-user techniques.", tags: ["Training", "Video", "12 hours"] },
+      { title: "Claude Plugins vs Skills", url: "https://abhishekpaul.dev/tutorials/claude-plugins-vs-skills", summary: "Clear explanation of the difference between Claude plugins (external integrations) and Skills (SKILL.md behavioral files). Essential reading before structuring any Claude Code project.", tags: ["Plugins", "Skills", "Explainer"] },
+      { title: "Claude Humanizer Settings", url: "https://bytemint.ai/claude-humanizer", summary: "Tool and guide for making Claude's output sound more natural and human. Adjusts tone, sentence variety, and style so AI-generated content passes human-writing checks.", tags: ["Humanizer", "Writing", "Style"] },
+      { title: "One Month Opus Study Plan", url: "https://docs.google.com/document/d/1mVXy3QEq53u90ahf_aO9x-L2dZR4TjxInf_i7-2pVoc/mobilebasic", summary: "30-day structured plan for mastering Claude Opus. Breaks down advanced capabilities into daily learning sessions with practical exercises, prompts to test, and milestones to hit.", tags: ["Opus", "Study plan", "30 days"] },
+      { title: "SKILL.md Setup Guide", url: "https://docs.google.com/document/u/0/d/19HBCW-y9yI4Pdq9O3KhkEXYhuDJ7dTGBppUjSZxcpG4/mobilebasic", summary: "Detailed guide on creating and using SKILL.md files in Claude Code projects. These files teach Claude specialized behaviors, conventions, and project context automatically.", tags: ["SKILL.md", "Setup", "Claude Code"] },
+      { title: "All AI Tech Hub", url: "https://www.abhishekpaul.dev/learn-ai", summary: "Abhishek Paul's curated AI learning hub aggregating top resources for every AI tool and technology — from Claude to LangChain, RAG systems, agents, and deployment.", tags: ["Hub", "Learning", "All tools"] },
+      { title: "Claude Code Git Repos", url: "https://www.notion.so/REPO-LINKS-32ec4aea1ce780bc99a7e19014d4e02a", summary: "Notion page with a curated list of the best Claude Code GitHub repositories, organized by use case. A great starting point for finding real-world Claude Code implementations.", tags: ["Repos", "Notion", "Curated"] },
+      { title: "OpenClaw + Claude Guide", url: "https://techie007.substack.com/p/the-ultimate-guide-to-setting-up", summary: "Comprehensive guide for integrating OpenClaw with Claude, enabling extended tool capabilities and new agentic workflows. Covers setup, configuration, and practical use cases.", tags: ["OpenClaw", "Integration", "Guide"] },
+      { title: "Claude Skill Repos (5 picks)", url: "https://automateandhustle.beehiiv.com/p/here-are-the-5-repos-i-promised-bonus-library", summary: "Top 5 GitHub repositories for Claude Skills — handpicked for quality, practicality, and coverage. Includes a bonus skills library for immediate use in Claude Code projects.", tags: ["Skills", "Repos", "Top 5"] },
+    ]
+  },
+  {
+    id: "ai-learning",
+    label: "AI Learning Resources",
+    icon: "📚",
+    color: "#34d399",
+    desc: "Roadmaps, books, visualizers, and educational materials",
+    items: [
+      { title: "AI Agent Learning Roadmap", url: "https://drive.google.com/file/d/1_qOo4t4_5jd2rz45b8o86r3wfEayr5iM/view", summary: "A complete PDF roadmap for becoming an AI agent engineer — covering foundational concepts, frameworks, tools, and projects to build. Structured from beginner to advanced with time estimates.", tags: ["Roadmap", "PDF", "Agents"] },
+      { title: "Agentic AI Learning PDF", url: "https://drive.google.com/file/d/1VoLSZrrTrUFjEDvr9i8OjsPK6ceKVOLg/view", summary: "In-depth PDF on agentic AI systems — covering planning algorithms, memory types, tool use, reflection loops, and multi-agent coordination. Dense with practical examples and diagrams.", tags: ["Agentic AI", "PDF", "Deep dive"] },
+      { title: "AI Engineer Free Roadmap", url: "https://www.dropbox.com/scl/fi/tgjjl46p9svu73b3bgd1k/AI_Engineer_Free_Roadmap.pdf", summary: "A free downloadable PDF roadmap for AI engineers. Covers the full learning path from Python basics through ML fundamentals, LLM applications, and production deployment.", tags: ["Engineering", "Free", "PDF"] },
+      { title: "LLM Book (PDF)", url: "https://drive.google.com/file/d/1PoItNEyuNWxov-WXyHx0C2YehTD30QZN/view", summary: "Comprehensive book on large language models covering architecture, training, fine-tuning, prompt engineering, evaluation, and deployment. Suitable for practitioners wanting deep technical understanding.", tags: ["Book", "LLM", "Technical"] },
+      { title: "Agentic Roadmap PDF", url: "https://drive.google.com/file/d/1V5P9y743UxVaEhnyAr3X81tZiW1XasEP/view", summary: "Structured learning roadmap specifically for agentic AI development. Maps out skills, tools, frameworks, and projects in a logical progression from basic to advanced agent building.", tags: ["Roadmap", "Agentic", "Structured"] },
+      { title: "AI Learning Links (Master Doc)", url: "https://docs.google.com/document/d/10ifBJz37IrTIyU8hPVRQ06bcthXvBI34cYLNCeOwstY/mobilebasic", summary: "Master Google Doc containing curated AI learning links across every topic — YouTube channels, courses, repos, papers, and tools. Regularly updated collection for comprehensive AI education.", tags: ["Master list", "Curated", "All topics"] },
+      { title: "AI Training Video Guide", url: "https://docs.google.com/document/d/1fWiI9b4CcLLrSbhfyZeRk2JHsN-Whe2hzFCp7g1rZ0M/mobilebasic", summary: "Curated guide to the best AI training video resources available online. Organized by topic and difficulty level, covering everything from ML basics to cutting-edge agentic systems.", tags: ["Videos", "Curated", "Training"] },
+      { title: "Seeing Theory (Probability)", url: "https://seeing-theory.brown.edu/", summary: "Brown University's stunning visual introduction to probability and statistics. Concepts like Bayes' theorem, random variables, and distributions are explained through beautiful interactive animations.", tags: ["Probability", "Statistics", "Interactive"] },
+      { title: "LLM Visualizer (bbycroft)", url: "https://bbycroft.net/llm", summary: "An extraordinary interactive 3D visualization of how a large language model works — showing attention mechanisms, token processing, and layer computations in real time as you type.", tags: ["Visualization", "3D", "Architecture"] },
+      { title: "ML Visualized", url: "https://ml-visualized.com/", summary: "Machine learning concepts explained through interactive visual explainers. Covers neural networks, gradient descent, CNNs, transformers, and more with hands-on interactive demos.", tags: ["ML", "Interactive", "Visual"] },
+      { title: "ByteByteAI Cheatsheets", url: "https://bytebyteai.com/", summary: "Visual AI and system design cheatsheet diagrams. Clean, shareable graphics covering LLM architecture, RAG pipelines, agent patterns, and popular AI systems for quick reference.", tags: ["Cheatsheets", "Diagrams", "Reference"] },
+      { title: "DSA Patterns (Whimsical)", url: "https://whimsical.com/dsa-patterns-47DQdVg8MiLZ1idPyveWFr", summary: "Visual tree-view of data structures and algorithms patterns on Whimsical. Maps out the relationships between problem types and solution patterns — essential for coding interview prep.", tags: ["DSA", "Patterns", "Coding interviews"] },
+      { title: "Agent Swarms (fyi)", url: "https://agentswarms.fyi/", summary: "Learning platform focused on agent swarm architectures — groups of AI agents collaborating to solve complex tasks. Covers theory, implementation patterns, and real-world use cases.", tags: ["Swarms", "Agents", "Platform"] },
+      { title: "AI+ Learning Hub (Linktree)", url: "https://linktr.ee/techie007.dev", summary: "Techie007's Linktree aggregating all their AI learning content — YouTube, Substack, GitHub repos, and resource guides. A single entry point to a rich AI learning ecosystem.", tags: ["Hub", "Linktree", "Content creator"] },
+      { title: "GitIngest — GitHub Explainer", url: "https://gitingest.com/", summary: "Converts any GitHub repository into a readable digest optimized for LLM understanding. Paste a repo URL, get a structured summary of its purpose, files, and key code — perfect for quick comprehension.", tags: ["GitHub", "Explainer", "LLM-ready"] },
+      { title: "AI Roadmap (Drive Folder)", url: "https://drive.google.com/drive/mobile/folders/1QKnIavEma4P_qlmW7P1XrEyqTPX790MA", summary: "Google Drive folder containing a comprehensive AI learning roadmap. Multiple files covering different tracks: ML engineering, AI product management, data science, and agent development.", tags: ["Roadmap", "Drive", "Multi-track"] },
+      { title: "Qwen 3.5 Complete Guide", url: "https://techie007.substack.com/p/qwen-35-the-complete-guide-benchmarks", summary: "Complete guide to Alibaba's Qwen 3.5 LLM — covering benchmarks, capabilities, setup, and how it compares to Claude, GPT-4, and Gemini. Useful for choosing the right model for your use case.", tags: ["Qwen", "Benchmarks", "Comparison"] },
+    ]
+  },
+  {
+    id: "automation",
+    label: "Automation & Agents",
+    icon: "⚡",
+    color: "#fbbf24",
+    desc: "n8n workflows, voice agents, WhatsApp bots, and automation tools",
+    items: [
+      { title: "n8n Workflow Templates", url: "https://github.com/Danitilahun/n8n-workflow-templates/tree/main/workflows", summary: "Large library of ready-to-import n8n workflow templates covering social media automation, CRM syncs, AI pipelines, data processing, and more. Import, customize, and run in minutes.", tags: ["n8n", "Templates", "No-code"] },
+      { title: "Voice Calling Agent Guide", url: "https://delirious-sovereign-fc9.notion.site/Voice-Calling-Agent-Build-Sell-Guide-3678101d9748815d86f9d4152626b760", summary: "Complete Notion guide on building and monetizing voice-based AI calling agents. Covers technology stack, integration with telephony APIs, scripting conversations, and business models for selling these services.", tags: ["Voice", "Telephony", "Business"] },
+      { title: "WhatsApp Booking System", url: "https://delirious-sovereign-fc9.notion.site/Complete-Guide-Building-WhatsApp-Appointment-Booking-Systems-for-Local-Businesses-3648101d974881ccb662dbf32a51329b", summary: "End-to-end guide for building WhatsApp appointment booking automation for local businesses. Covers integration with WhatsApp Business API, calendar systems, reminders, and payment handling.", tags: ["WhatsApp", "Booking", "Local business"] },
+      { title: "WhatsApp CLI (wacli)", url: "https://abhishekpaul.dev/tutorials/wacli-whatsapp-cli", summary: "Tutorial for wacli — a command-line tool that lets you send and manage WhatsApp messages directly from your terminal. Useful for scripting WhatsApp-based automations and notifications.", tags: ["WhatsApp", "CLI", "Terminal"] },
+      { title: "Job Search via Claude", url: "https://www.notion.so/Job-Search-Automation-via-claude-32f13bde1791803a832dcf03f80646a3", summary: "Notion guide for automating job searches using Claude. Includes prompts for finding jobs, tailoring resumes, drafting cover letters, and tracking applications — all orchestrated through Claude.", tags: ["Jobs", "Claude", "Automation"] },
+      { title: "Hermes Agent Guide", url: "https://docs.google.com/document/d/1-Re05g4_biGUNRPY7IZoYlAop5MEJuJ9WiJP5jUdVbE/mobilebasic", summary: "Documentation for the Hermes AI agent system — a configurable autonomous agent designed for complex multi-step tasks. Covers architecture, setup, tool integration, and deployment.", tags: ["Agent", "Hermes", "Autonomous"] },
+      { title: "Telegram Drive", url: "https://techfireco.store/telegram-drive", summary: "Tool that turns Telegram into unlimited cloud storage. Upload files to a private Telegram channel and access them from anywhere — a clever hack that uses Telegram's free unlimited file storage.", tags: ["Telegram", "Storage", "Free"] },
+      { title: "Karpathy Wiki Builder", url: "https://www.notion.so/Build-Your-Own-Karpathy-Wiki-From-Scratch-33b7cc691872816e8ccae318cb98f191", summary: "Step-by-step guide inspired by Andrej Karpathy for building your own personal knowledge wiki from any document collection. Uses AI to summarize, link, and make your docs searchable.", tags: ["Wiki", "Knowledge base", "Karpathy"] },
+      { title: "MCP over APIs Tutorial", url: "https://www.instagram.com/reel/DW5-p-olkJC/", summary: "Instagram reel tutorial demonstrating how to implement Model Context Protocol (MCP) on top of existing APIs. Shows the architecture pattern and live coding for wrapping APIs as MCP tools.", tags: ["MCP", "APIs", "Tutorial"] },
+      { title: "Locally AI (Mobile)", url: "https://locallyai.app/", summary: "App for running AI language models fully locally on your mobile device. No internet required, complete privacy — runs quantized open-source models directly on iPhone or Android hardware.", tags: ["Mobile", "Local AI", "Privacy"] },
+    ]
+  },
+  {
+    id: "career",
+    label: "Career & LinkedIn",
+    icon: "💼",
+    color: "#f87171",
+    desc: "Profile optimization, job search tools, and interview resources",
+    items: [
+      { title: "Careerflow — Profile Audit", url: "https://careerflow.ai", summary: "AI-powered LinkedIn profile optimizer that scores your profile across 14 sections — headline, summary, experience, skills, recommendations, and more. Gives prioritized action items to improve recruiter visibility.", tags: ["LinkedIn", "Profile audit", "Score"] },
+      { title: "LockedIn AI", url: "https://lockedinai.com", summary: "Free tool that rewrites your LinkedIn headline and experience sections using industry-relevant keywords. Analyzes your target role and tailors language to match what recruiters and ATS systems look for.", tags: ["LinkedIn", "Keywords", "Rewriter"] },
+      { title: "PicofMe — Profile Picture", url: "https://picofme.io", summary: "AI profile picture generator that transforms casual photos into professional LinkedIn headshots. Multiple style options, instant results, and no photography session required.", tags: ["Profile photo", "AI generator", "Professional"] },
+      { title: "SocialSonic — About Section", url: "https://socialsonic.com", summary: "Writes a compelling, recruiter-ready LinkedIn About section based on your background and goals. Generates multiple versions with different tones — professional, warm, or story-driven.", tags: ["LinkedIn", "About section", "Writing"] },
+      { title: "Job Search with Claude", url: "https://www.notion.so/Look-for-Jobs-w-Claude-311c63d934f78038907fec7fa141d60d", summary: "Notion page with ready-to-use Claude prompts for every stage of job searching — finding roles, tailoring applications, researching companies, preparing for interviews, and negotiating offers.", tags: ["Job search", "Prompts", "Claude"] },
+      { title: "Interview Prep Tips", url: "https://www.instagram.com/reel/DWZHNdZD43-/", summary: "Instagram reel covering high-impact interview preparation strategies — from behavioral questions using STAR method to technical prep, salary negotiation, and follow-up best practices.", tags: ["Interview", "STAR method", "Tips"] },
+      { title: "Hello Interview (YouTube)", url: "https://m.youtube.com/@hello_interview", summary: "YouTube channel focused on system design interview preparation. Covers popular system design questions with thorough explanations, trade-off analysis, and mock interview formats used at FAANG companies.", tags: ["System design", "YouTube", "FAANG"] },
+      { title: "Carrier Guide Reel", url: "https://www.instagram.com/reel/DSSqBDFiVqV/", summary: "Career guidance reel covering growth strategies for tech professionals — how to position yourself for promotions, switch roles effectively, build visibility, and create a personal brand in tech.", tags: ["Career growth", "Tech", "Strategy"] },
+      { title: "Hiring Agency Resources", url: "https://drive.google.com/drive/mobile/folders/1mpNFd5g1D89Ff95UIbMzY3sBqIHAo58h", summary: "Google Drive folder containing templates and guides for building or working with hiring agencies. Includes recruitment templates, candidate evaluation frameworks, and business setup documents.", tags: ["Hiring", "Recruitment", "Agency"] },
+    ]
+  },
+  {
+    id: "finance",
+    label: "Finance & Investment",
+    icon: "📈",
+    color: "#10b981",
+    desc: "ETF apps, investment strategies, EPF guides, and stock insights",
+    items: [
+      { title: "ETF App Guide", url: "https://drive.google.com/file/d/1gabhvLPbe2nF5bq_RcXNGAmTuqrWRFyM/view", summary: "Guide to an app for tracking and investing in ETFs (Exchange-Traded Funds). Covers how to screen ETFs by expense ratio, performance, sector, and risk level, and how to build a diversified portfolio.", tags: ["ETF", "Investing", "App"] },
+      { title: "Investment Strategy Tips", url: "https://www.instagram.com/reel/DUYPMvqkkcb/", summary: "Instagram reel sharing practical investment strategy insights — covering asset allocation, rebalancing schedules, dollar-cost averaging, and how to evaluate investments during market volatility.", tags: ["Strategy", "Asset allocation", "DCA"] },
+      { title: "Nuclear Energy US Stocks", url: "https://www.instagram.com/reel/DTYG2ZjER3_/", summary: "Overview of US nuclear energy stocks as an investment thesis. Covers the renewed interest in nuclear power driven by AI data center energy demands, and key companies in the uranium supply chain.", tags: ["Nuclear", "Stocks", "AI energy"] },
+      { title: "EPF Withdrawal Guide", url: "https://www.instagram.com/reel/DVd7JHpjAj3/", summary: "Step-by-step guide on how to withdraw your EPF (Employee Provident Fund) balance online. Covers eligibility, KYC requirements, partial vs full withdrawal rules, and processing timelines.", tags: ["EPF", "Withdrawal", "India"] },
+      { title: "EPF Transfer Guide", url: "https://www.facebook.com/reel/26165303403075049/", summary: "How to transfer your EPF balance when switching employers in India. Covers the online UAN-based transfer process, common issues, timelines, and what happens if previous employer doesn't respond.", tags: ["EPF", "Transfer", "India"] },
+      { title: "EPFO Existence & Updates", url: "https://www.instagram.com/reel/DXMYK3yDP3j/", summary: "Guide on EPFO (Employees' Provident Fund Organisation) updates, existence certificate requirements, and how to manage your PF account online through the EPFO member portal.", tags: ["EPFO", "PF", "India"] },
+    ]
+  },
+  {
+    id: "travel",
+    label: "Travel & Lifestyle",
+    icon: "✈️",
+    color: "#60a5fa",
+    desc: "Travel guides, lifestyle tips, and destination inspiration",
+    items: [
+      { title: "Dutch Beach Guide", url: "https://www.instagram.com/reel/DYz4aiaNjfK/", summary: "Instagram reel exploring the best Dutch beaches — covering Zandvoort, Scheveningen, and lesser-known spots. Includes tips on transport, facilities, and the best times to visit for sunny weather.", tags: ["Netherlands", "Beach", "Guide"] },
+      { title: "Netherlands Weekend Plan", url: "https://www.instagram.com/reel/DUTrveLjcEo/", summary: "Weekend travel plan for exploring the Netherlands — covering Amsterdam day trips, tulip fields, windmill villages, and hidden gems. Includes transport tips and budget estimates.", tags: ["Netherlands", "Weekend", "Itinerary"] },
+      { title: "Swiss Top Places", url: "https://www.facebook.com/reel/931346002898057/", summary: "Curated list of top places to visit in Switzerland — covering iconic destinations like Interlaken, Lucerne, and Zermatt, plus hidden villages and scenic train routes worth booking in advance.", tags: ["Switzerland", "Top places", "Scenic"] },
+      { title: "Dolomites Travel Reel", url: "https://www.facebook.com/reel/1260312215968375/", summary: "Breathtaking visual tour of the Dolomites in Italy — covering top hiking trails, via ferrata routes, mountain huts (rifugios), best viewpoints, and when to visit for optimal weather and crowds.", tags: ["Dolomites", "Italy", "Hiking"] },
+      { title: "Rent a Car in Europe", url: "https://www.instagram.com/reel/DUXdO-fCBD-/", summary: "Practical guide for renting a car across Europe — covering booking platforms, insurance requirements, cross-border rules, toll systems, and tips for driving in different European countries.", tags: ["Europe", "Car rental", "Tips"] },
+      { title: "Dutch Labour Law Overview", url: "https://www.instagram.com/reel/DYjImCwgkjj/", summary: "Overview of Dutch employment law for expats and workers in the Netherlands — covering contracts, notice periods, dismissal rules, holiday entitlements, and employee rights under Dutch law.", tags: ["Netherlands", "Law", "Expat"] },
+      { title: "Cherry Blossom Almere", url: "https://www.worldmonitor.app/", summary: "Information on the Kersenbloesemfeest (cherry blossom festival) in Almere, Netherlands — when to visit, the best viewing streets, and the World Monitor app for tracking global events and conditions.", tags: ["Almere", "Cherry blossom", "Festival"] },
+      { title: "Swiss Basic Travel Guide", url: "https://www.facebook.com/reel/931346002898057/", summary: "Essential travel tips for first-time visitors to Switzerland — covering Swiss Travel Pass, tipping culture, language regions, cost-saving strategies, and must-visit experiences on a budget.", tags: ["Switzerland", "Budget", "First visit"] },
+    ]
+  },
+  {
+    id: "health",
+    label: "Health & Wellness",
+    icon: "🌿",
+    color: "#86efac",
+    desc: "Exercise tips, natural remedies, nutrition, and wellness guides",
+    items: [
+      { title: "Exercise Tips Reel 1", url: "https://www.instagram.com/reel/DYeFMkyh8Ex/", summary: "Workout reel covering effective exercise tips — focusing on form, compound movements, and efficient routines for building strength and endurance without needing gym equipment.", tags: ["Exercise", "Workout", "Fitness"] },
+      { title: "Exercise Tips Reel 2", url: "https://www.instagram.com/reel/DYx24KtufSS/", summary: "Fitness reel with targeted exercise routines and movement patterns. Covers mobility, strength training fundamentals, and how to structure weekly workouts for progressive improvement.", tags: ["Fitness", "Routine", "Strength"] },
+      { title: "Supplements Guide", url: "https://www.instagram.com/reel/DYcEsVrIjlU/", summary: "Guide to supplement forms and optimal timing — covering bioavailability of different supplement forms (capsules, powders, liposomal), what to take with meals, and evidence-based stacking protocols.", tags: ["Supplements", "Timing", "Bioavailability"] },
+      { title: "Hypothyroidism Smoothie", url: "https://www.facebook.com/reel/874060678642350/", summary: "Natural smoothie recipe targeting hypothyroidism symptoms — using thyroid-supportive ingredients like selenium-rich Brazil nuts, iodine sources, and anti-inflammatory foods to support thyroid function.", tags: ["Thyroid", "Smoothie", "Natural remedy"] },
+      { title: "Dark Circles — Eye Remedy", url: "https://www.instagram.com/reel/DXPrGEsiX50/", summary: "Natural remedies for reducing dark circles and puffiness around the eyes. Covers root causes (sleep, iron deficiency, genetics), topical treatments, dietary changes, and lifestyle adjustments.", tags: ["Dark circles", "Eyes", "Remedy"] },
+      { title: "Hair Fall Remedy", url: "https://www.facebook.com/reel/751951874612589/", summary: "DIY hair fall treatment using red onion juice, rosemary oil, sea salt, honey, and fermented ingredients. Applied to wet hair twice weekly to strengthen follicles and reduce shedding.", tags: ["Hair fall", "DIY", "Natural"] },
+      { title: "Liver Detox Morning Drink", url: "https://www.facebook.com/reel/1666165617707491/", summary: "10-day morning drink protocol using lemon, watermelon, and beetroot to support liver detoxification. Covers preparation, optimal timing, what to expect, and complementary lifestyle changes.", tags: ["Liver", "Detox", "Morning routine"] },
+      { title: "Black Eye Remedy", url: "https://www.instagram.com/reel/DW7ywt0gcjI/", summary: "Under-eye dark circle and discoloration remedy using natural ingredients. Covers cold compress techniques, vitamin K-rich topicals, sleep positioning, and dietary interventions for lasting results.", tags: ["Eyes", "Remedy", "Natural"] },
+      { title: "Strength Books Reel", url: "https://www.instagram.com/reel/DUYRg0uDXS6/", summary: "Recommended books for building physical and mental strength — covering training science, nutrition, mindset, and recovery. Each book pick includes a brief summary of its key takeaways.", tags: ["Books", "Strength", "Mindset"] },
+    ]
+  }
+];
+
+function getDomain(url) {
+  try { return new URL(url).hostname.replace('www.', ''); } catch(e) { return url; }
+}
+
+function buildNav() {
+  const nav = document.getElementById('nav');
+  // All tab
+  const allTab = document.createElement('button');
+  allTab.className = 'nav-tab active';
+  allTab.dataset.cat = 'all';
+  allTab.innerHTML = `<span>All</span><span class="tab-count">${DATA.reduce((a,c)=>a+c.items.length,0)}</span>`;
+  allTab.onclick = () => showCat('all');
+  nav.appendChild(allTab);
+
+  DATA.forEach(cat => {
+    const tab = document.createElement('button');
+    tab.className = 'nav-tab';
+    tab.dataset.cat = cat.id;
+    tab.innerHTML = `<span class="nav-dot" style="background:${cat.color}"></span><span>${cat.label}</span><span class="tab-count">${cat.items.length}</span>`;
+    tab.onclick = () => showCat(cat.id);
+    nav.appendChild(tab);
+  });
+}
+
+function buildCategories() {
+  const wrap = document.getElementById('categories-wrap');
+  DATA.forEach((cat, ci) => {
+    const sec = document.createElement('div');
+    sec.className = 'cat-section' + (ci === 0 ? ' active' : '');
+    sec.id = 'cat-' + cat.id;
+
+    const grid = cat.items.map(item => `
+      <div class="link-card">
+        <div class="card-accent-bar" style="background: linear-gradient(90deg, ${cat.color}, ${cat.color}88)"></div>
+        <div class="card-body">
+          <span class="card-type-badge" style="background:${cat.color}22;color:${cat.color};border:1px solid ${cat.color}44">${cat.icon} ${cat.label}</span>
+          <div class="card-title">${item.title}</div>
+          <div class="card-summary">${item.summary}</div>
+          <div class="card-tags">${item.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        <div class="card-footer">
+          <div class="card-domain"><div class="domain-dot"></div>${getDomain(item.url)}</div>
+          <a href="${item.url}" target="_blank" class="visit-btn">Visit <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>
+        </div>
+      </div>`).join('');
+
+    sec.innerHTML = `
+      <div class="cat-header">
+        <div class="cat-icon-big" style="background:${cat.color}18;border:1px solid ${cat.color}33">
+          <span style="font-size:26px">${cat.icon}</span>
+        </div>
+        <div class="cat-title-group">
+          <h2>${cat.label}</h2>
+          <p>${cat.items.length} resources — ${cat.desc}</p>
+        </div>
+      </div>
+      <div class="cards-grid">${grid}</div>`;
+
+    wrap.appendChild(sec);
+  });
+}
+
+// "All" section
+function buildAll() {
+  const wrap = document.getElementById('categories-wrap');
+  const allSec = document.createElement('div');
+  allSec.className = 'cat-section';
+  allSec.id = 'cat-all';
+
+  let html = '';
+  DATA.forEach(cat => {
+    const grid = cat.items.map(item => `
+      <div class="link-card">
+        <div class="card-accent-bar" style="background:linear-gradient(90deg,${cat.color},${cat.color}88)"></div>
+        <div class="card-body">
+          <span class="card-type-badge" style="background:${cat.color}22;color:${cat.color};border:1px solid ${cat.color}44">${cat.icon} ${cat.label}</span>
+          <div class="card-title">${item.title}</div>
+          <div class="card-summary">${item.summary}</div>
+          <div class="card-tags">${item.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        <div class="card-footer">
+          <div class="card-domain"><div class="domain-dot"></div>${getDomain(item.url)}</div>
+          <a href="${item.url}" target="_blank" class="visit-btn">Visit <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>
+        </div>
+      </div>`).join('');
+    html += `
+      <div style="margin-bottom:2.5rem">
+        <div class="cat-header">
+          <div class="cat-icon-big" style="background:${cat.color}18;border:1px solid ${cat.color}33"><span style="font-size:26px">${cat.icon}</span></div>
+          <div class="cat-title-group"><h2>${cat.label}</h2><p>${cat.items.length} resources — ${cat.desc}</p></div>
+        </div>
+        <div class="cards-grid">${grid}</div>
+      </div>`;
+  });
+  allSec.innerHTML = html;
+  wrap.prepend(allSec);
+}
+
+let currentCat = 'all';
+
+function showCat(catId) {
+  currentCat = catId;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.nav-tab[data-cat="${catId}"]`).classList.add('active');
+  document.querySelectorAll('.cat-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('cat-' + catId).classList.add('active');
+  document.getElementById('search-section').classList.remove('active');
+  document.getElementById('search').value = '';
+}
+
+function handleSearch(q) {
+  if (!q.trim()) {
+    showCat(currentCat);
+    return;
+  }
+  q = q.toLowerCase();
+  document.querySelectorAll('.cat-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('search-section').classList.add('active');
+  document.getElementById('search-term').textContent = q;
+
+  const results = [];
+  DATA.forEach(cat => {
+    cat.items.forEach(item => {
+      if ((item.title + item.summary + item.tags.join(' ')).toLowerCase().includes(q)) {
+        results.push({ ...item, cat });
+      }
+    });
+  });
+
+  const grid = document.getElementById('search-grid');
+  const noResults = document.getElementById('no-results');
+
+  if (results.length === 0) {
+    grid.innerHTML = '';
+    noResults.style.display = 'block';
+  } else {
+    noResults.style.display = 'none';
+    grid.innerHTML = results.map(item => `
+      <div class="link-card">
+        <div class="card-accent-bar" style="background:linear-gradient(90deg,${item.cat.color},${item.cat.color}88)"></div>
+        <div class="card-body">
+          <span class="card-type-badge" style="background:${item.cat.color}22;color:${item.cat.color};border:1px solid ${item.cat.color}44">${item.cat.icon} ${item.cat.label}</span>
+          <div class="card-title">${item.title}</div>
+          <div class="card-summary">${item.summary}</div>
+          <div class="card-tags">${item.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        <div class="card-footer">
+          <div class="card-domain"><div class="domain-dot"></div>${getDomain(item.url)}</div>
+          <a href="${item.url}" target="_blank" class="visit-btn">Visit <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>
+        </div>
+      </div>`).join('');
+  }
+}
+
+buildNav();
+buildCategories();
+buildAll();
+showCat('all');
+</script>
+</body>
+</html>
